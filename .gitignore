@@ -23,9 +23,9 @@ conda-meta/
 # Streamlit secrets
 .streamlit/secrets.toml
 
-# Dataset không đẩy lên GitHub
-data/
-datasets/
+# Dataset 
+# data/
+# datasets/
 *.zip
 *.tgz
 *.tar.gz
