@@ -1,0 +1,27 @@
+PANORAMA CLASSICAL V2 - CHẠY TỪ ĐẦU
+
+1) Giải nén project vào:
+   D:\XLA\panorama_classical_v2
+
+2) Mở Anaconda Prompt:
+   conda create -n panorama-classical python=3.11 -y
+   conda activate panorama-classical
+   cd /d D:\XLA\panorama_classical_v2
+   python -m pip install --upgrade pip
+   python -m pip install -r requirements.txt
+
+3) Tải dataset OpenPano:
+   https://github.com/ppwwyyxx/OpenPano/releases/tag/0.1
+   Direct: https://github.com/ppwwyyxx/OpenPano/releases/download/0.1/example-data.tgz
+
+4) Giải nén dataset. Có thể đặt tại:
+   D:\XLA\panorama_classical_v2\data\OpenPano
+
+5) Kiểm tra scene:
+   python -m panorama.cli --list-scenes data
+
+6) Chạy web:
+   python -m streamlit run app.py
+
+7) Hoặc chạy CLI:
+   python -m panorama.cli --input "DUONG_DAN_SCENE" --output "outputs\result.jpg"

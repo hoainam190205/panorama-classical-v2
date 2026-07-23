@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+.pytest_cache/
+.mypy_cache/
+
+# Environments
+.venv/
+venv/
+env/
+*.egg-info/
+
+# Conda
+.conda/
+conda-meta/
+
+# VS Code / Jupyter
+.vscode/
+.ipynb_checkpoints/
+
+# Streamlit secrets
+.streamlit/secrets.toml
+
+# Dataset không đẩy lên GitHub
+data/
+datasets/
+*.zip
+*.tgz
+*.tar.gz
+
+# Kết quả chạy
+outputs/
+results/
+runs/
+*.metrics.json
+
+# Temporary files
+*.tmp
+*.log
+Thumbs.db
+.DS_Store
+
+# Word temporary files
+~$*.docx
