@@ -6,7 +6,13 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from .compose import apply_exposure_compensation, blend_layers, find_seams, warp_layers
+from .compose import (
+    apply_exposure_compensation,
+    blend_layers,
+    find_seams,
+    mean_overlap_luminance_difference,
+    warp_layers,
+)
 from .config import PanoramaConfig
 from .crop import crop_panorama
 from .features import detect_harris_laplace, draw_keypoints, keypoint_coverage
@@ -128,9 +134,19 @@ def stitch_images(
     )
     timings["05_warp"] = time.perf_counter() - start
 
+    overlap_luminance_before = (
+    mean_overlap_luminance_difference(layers)
+)
+
     start = time.perf_counter()
     compensated = apply_exposure_compensation(layers, cfg)
-    timings["06_exposure_compensation"] = time.perf_counter() - start
+    timings["06_exposure_compensation"] = (
+    time.perf_counter() - start
+)
+
+    overlap_luminance_after = (
+    mean_overlap_luminance_difference(compensated)
+)
 
     start = time.perf_counter()
     seam_layers = find_seams(compensated, cfg)
@@ -167,6 +183,17 @@ def stitch_images(
         "stitched_images": len(safe_component),
         "discarded_images": len(images) - len(safe_component),
         "projection": cfg.projection,
+        "exposure_compensation": cfg.exposure_compensation,
+        "seam_finder": cfg.seam_finder,
+        "blender": cfg.blender,
+        "multiband_levels": cfg.multiband_levels,
+
+        "overlap_luminance_difference_before": float(
+            overlap_luminance_before
+        ),
+        "overlap_luminance_difference_after": float(
+            overlap_luminance_after
+        ),
         "reference_image": prepared[reference].name,
         "accepted_graph_edges": len(component_pairs),
         "rejected_pair_tests": rejected_pairs,
@@ -222,6 +249,8 @@ def stitch_images(
         "best_pair_inliers": inlier_vis,
         "best_pair_names": (prepared[best_pair.i].name, prepared[best_pair.j].name),
         "warped_layers": [layer.image for layer in layers],
+        "warped_before_exposure": [layer.image for layer in layers],
+        "warped_after_exposure": [layer.image for layer in compensated],
         "seam_masks": [layer.mask for layer in seam_layers],
         "raw_panorama": raw_panorama,
         "crop_mask": crop_mask,

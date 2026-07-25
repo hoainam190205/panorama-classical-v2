@@ -112,6 +112,101 @@ def apply_exposure_compensation(
         output.append(WarpedLayer(image, layer.mask.copy(), layer.corner, layer.index))
     return output
 
+def mean_overlap_luminance_difference(
+    layers: list[WarpedLayer],
+) -> float:
+    """
+    Đo chênh lệch độ sáng trung bình trong các vùng overlap.
+
+    Giá trị càng thấp thì độ sáng giữa các layer sau warp
+    càng đồng đều. Hàm đo trên kênh Y của không gian YCrCb
+    và chỉ sử dụng pixel hợp lệ của cả hai mask.
+    """
+    total_difference = 0.0
+    total_pixels = 0
+
+    for i in range(len(layers)):
+        for j in range(i + 1, len(layers)):
+            first = layers[i]
+            second = layers[j]
+
+            first_x1, first_y1 = first.corner
+            second_x1, second_y1 = second.corner
+
+            first_x2 = first_x1 + first.image.shape[1]
+            first_y2 = first_y1 + first.image.shape[0]
+            second_x2 = second_x1 + second.image.shape[1]
+            second_y2 = second_y1 + second.image.shape[0]
+
+            overlap_x1 = max(first_x1, second_x1)
+            overlap_y1 = max(first_y1, second_y1)
+            overlap_x2 = min(first_x2, second_x2)
+            overlap_y2 = min(first_y2, second_y2)
+
+            if (
+                overlap_x2 <= overlap_x1
+                or overlap_y2 <= overlap_y1
+            ):
+                continue
+
+            first_slice_y = slice(
+                overlap_y1 - first_y1,
+                overlap_y2 - first_y1,
+            )
+            first_slice_x = slice(
+                overlap_x1 - first_x1,
+                overlap_x2 - first_x1,
+            )
+            second_slice_y = slice(
+                overlap_y1 - second_y1,
+                overlap_y2 - second_y1,
+            )
+            second_slice_x = slice(
+                overlap_x1 - second_x1,
+                overlap_x2 - second_x1,
+            )
+
+            first_roi = first.image[
+                first_slice_y,
+                first_slice_x,
+            ]
+            second_roi = second.image[
+                second_slice_y,
+                second_slice_x,
+            ]
+
+            first_mask = (
+                first.mask[first_slice_y, first_slice_x] > 0
+            )
+            second_mask = (
+                second.mask[second_slice_y, second_slice_x] > 0
+            )
+            valid = first_mask & second_mask
+
+            if not np.any(valid):
+                continue
+
+            first_y = cv2.cvtColor(
+                first_roi,
+                cv2.COLOR_BGR2YCrCb,
+            )[:, :, 0].astype(np.float32)
+
+            second_y = cv2.cvtColor(
+                second_roi,
+                cv2.COLOR_BGR2YCrCb,
+            )[:, :, 0].astype(np.float32)
+
+            differences = np.abs(first_y - second_y)
+
+            total_difference += float(
+                differences[valid].sum()
+            )
+            total_pixels += int(valid.sum())
+
+    if total_pixels == 0:
+        return float("nan")
+
+    return total_difference / total_pixels
 
 def _distance_seams(layers: list[WarpedLayer]) -> list[np.ndarray]:
     width = max(layer.corner[0] + layer.mask.shape[1] for layer in layers)

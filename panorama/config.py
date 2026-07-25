@@ -72,5 +72,7 @@ class PanoramaConfig:
             raise ValueError("lowe_ratio phải nằm trong [0.4, 1.0)")
         if self.ransac_threshold <= 0:
             raise ValueError("ransac_threshold phải > 0")
+        if self.exposure_compensation not in {"none", "gain", "gain_blocks"}:
+            raise ValueError("exposure_compensation phải là none, gain hoặc gain_blocks")
         if self.multiband_levels < 1:
             raise ValueError("multiband_levels phải >= 1")

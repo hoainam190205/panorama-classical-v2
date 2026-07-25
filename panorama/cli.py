@@ -32,6 +32,10 @@ def main() -> None:
     parser.add_argument("--anms-radius", type=float, default=20.0)
     parser.add_argument("--lowe-ratio", type=float, default=0.75)
     parser.add_argument("--ransac", type=float, default=3.0)
+    parser.add_argument("--exposure",
+    choices=["none", "gain", "gain_blocks"],
+    default="gain_blocks",
+    help="Bù chênh lệch ánh sáng giữa các ảnh")
     parser.add_argument("--seam", choices=["none", "distance", "graphcut_color", "graphcut_color_grad"], default="graphcut_color_grad")
     parser.add_argument("--bands", type=int, default=5)
     parser.add_argument("--crop", choices=["bbox", "soft", "strict"], default="soft")
@@ -54,6 +58,7 @@ def main() -> None:
         anms_radius=args.anms_radius,
         lowe_ratio=args.lowe_ratio,
         ransac_threshold=args.ransac,
+        exposure_compensation=args.exposure,
         seam_finder=args.seam,
         multiband_levels=args.bands,
         crop_mode=args.crop,

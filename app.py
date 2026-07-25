@@ -21,6 +21,14 @@ with st.sidebar:
     anms_radius = st.slider("ANMS radius", 8.0, 40.0, 20.0, 2.0)
     lowe_ratio = st.slider("Lowe ratio", 0.60, 0.90, 0.75, 0.01)
     ransac = st.slider("RANSAC threshold (px)", 1.0, 8.0, 3.0, 0.5)
+    exposure = st.selectbox(
+    "Exposure compensation",
+    ["gain_blocks", "gain", "none"],
+    help=(
+        "none: không bù sáng; "
+        "gain: một hệ số cho mỗi ảnh; "
+        "gain_blocks: bù sáng thích nghi theo từng vùng."
+    ))
     seam = st.selectbox("Seam finder", ["graphcut_color_grad", "graphcut_color", "distance", "none"])
     bands = st.slider("Multi-band levels", 1, 8, 5)
     crop_mode = st.selectbox("Crop", ["soft", "bbox", "strict"])
@@ -52,6 +60,7 @@ if uploads:
             anms_radius=anms_radius,
             lowe_ratio=lowe_ratio,
             ransac_threshold=ransac,
+            exposure_compensation=exposure,
             seam_finder=seam,
             multiband_levels=bands,
             crop_mode=crop_mode,
@@ -89,8 +98,46 @@ if uploads:
                 st.image(cv2.cvtColor(result.intermediates["best_pair_matches"], cv2.COLOR_BGR2RGB), caption="Good matches", use_container_width=True)
                 st.image(cv2.cvtColor(result.intermediates["best_pair_inliers"], cv2.COLOR_BGR2RGB), caption="RANSAC inliers", use_container_width=True)
             with tab_warp:
-                st.image(cv2.cvtColor(result.raw_panorama, cv2.COLOR_BGR2RGB), caption="Panorama trước crop", use_container_width=True)
-                for idx, (layer, mask) in enumerate(zip(result.intermediates["warped_layers"], result.intermediates["seam_masks"])):
-                    col1, col2 = st.columns(2)
-                    col1.image(cv2.cvtColor(layer, cv2.COLOR_BGR2RGB), caption=f"Warped layer {idx + 1}", use_container_width=True)
-                    col2.image(mask, caption=f"Seam mask {idx + 1}", use_container_width=True)
+                st.subheader("Trước và sau bù sáng")
+
+                before_layers = result.intermediates["warped_before_exposure"]
+                after_layers = result.intermediates["warped_after_exposure"]
+                seam_masks = result.intermediates["seam_masks"]
+
+                for idx, (before, after, mask) in enumerate(
+                    zip(before_layers, after_layers, seam_masks)
+                ):
+                    col1, col2, col3 = st.columns(3)
+
+                    col1.image(
+                        cv2.cvtColor(
+                            before,
+                            cv2.COLOR_BGR2RGB,
+                        ),
+                        caption=f"Layer {idx + 1} trước exposure",
+                        use_container_width=True,
+                    )
+
+                    col2.image(
+                        cv2.cvtColor(
+                            after,
+                            cv2.COLOR_BGR2RGB,
+                        ),
+                        caption=f"Layer {idx + 1} sau exposure",
+                        use_container_width=True,
+                    )
+
+                    col3.image(
+                        mask,
+                        caption=f"Seam mask {idx + 1}",
+                        use_container_width=True,
+                    )
+
+                st.image(
+                    cv2.cvtColor(
+                        result.raw_panorama,
+                        cv2.COLOR_BGR2RGB,
+                    ),
+                    caption="Panorama trước crop",
+                    use_container_width=True,
+                )

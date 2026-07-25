@@ -29,6 +29,8 @@ Project sử dụng hai bộ dữ liệu ảnh thật:
 - **SVA Dataset**: dùng để kiểm tra khả năng ghép 2–3 ảnh trong các cảnh như tòa nhà, đồ vật, phòng và quán cafe.
 - **SPHP Dataset**: dùng để kiểm tra nhiều loại cảnh khác nhau, ba phép chiếu `plane`, `cylindrical`, `spherical`, ảnh hưởng của Harris percentile và các trường hợp khó như `park`.
 
+Không sử dụng OpenPano trong phiên bản này.
+
 Mỗi scene phải là một thư mục riêng và chứa ít nhất hai ảnh có vùng chồng lấn.
 
 Cấu trúc dữ liệu đề xuất:
@@ -284,3 +286,24 @@ Các giới hạn còn lại:
 - Vật thể chuyển động có thể xuất hiện lặp hoặc tạo ghosting.
 - Scene `park` trong SPHP vẫn là trường hợp khó và có thể không ghép được dù đã giảm Harris percentile.
 - Smart Crop chỉ xử lý viền đen, không sửa được Homography sai.
+
+## 10. Ghi chú khi đưa dataset lên GitHub
+
+Nếu repository có chứa thư mục `data/`, cần ghi rõ nguồn dataset trong báo cáo và README. Không đưa thêm các file nén `.zip`, `.tgz` hoặc ảnh kết quả dư thừa nếu đã có dữ liệu giải nén.
+
+Cấu trúc repository nên giữ gọn:
+
+```text
+panorama_classical_v2/
+├── app.py
+├── requirements.txt
+├── README.md
+├── panorama/
+├── data/
+│   ├── SVA/
+│   └── SPHP/
+├── experiments/
+└── outputs/
+```
+
+`outputs/` có thể được bỏ qua bằng `.gitignore` nếu không cần lưu kết quả chạy trên GitHub.
